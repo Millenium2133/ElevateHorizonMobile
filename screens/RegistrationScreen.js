@@ -25,7 +25,7 @@ export default function RegistrationScreen({ route, navigation }) {
   }, [account, accountIsReady]);
 
   const register = async () => {
-    // Ignore surrounding whitespace so it cannot satisfy required-field checks.
+    // Trim surrounding whitespace before validating and sending the form fields.
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
 
@@ -46,7 +46,8 @@ export default function RegistrationScreen({ route, navigation }) {
     setError(null);
     setIsSubmitting(true);
     try {
-      // The MVP endpoint requires name and email at the top level of the request.
+      // Call the API helper. It sends POST /registrations to the configured backend
+      // with eventId, name, and email in the JSON request body.
       await createRegistration({
         eventId: event.id,
         name: trimmedName,

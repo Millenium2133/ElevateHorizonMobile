@@ -1,9 +1,13 @@
-// Override this at build time to point the app at a local or staging API.
+// Base address for the REST API. EXPO_PUBLIC_API_URL allows the app to use a
+// local, staging, or production backend instead of the hosted default.
 const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_URL ?? 'https://grmobile.onrender.com'
 ).replace(/\/+$/, '');
+
+// Stop waiting for a slow or unavailable backend after 45 seconds.
 const REQUEST_TIMEOUT_MS = 45000;
 
+// Custom error type so screen code can display the backend message or status.
 export class ApiError extends Error {
   constructor(message, status = 0) {
     super(message);
@@ -12,26 +16,34 @@ export class ApiError extends Error {
   }
 }
 
+// Shared HTTP function for all API calls. Paths are appended to API_BASE_URL.
 async function requestJson(path, { method = 'GET', body } = {}) {
-  // Keep timeout, JSON parsing, and server-error handling consistent for every endpoint.
+  // AbortController lets the timeout cancel the fetch request.
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  // Tell the backend that the app accepts JSON responses.
   const headers = { Accept: 'application/json' };
 
+  // JSON request bodies need a content-type header; GET requests send no body.
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
 
   try {
+    // fetch sends the HTTP request to the combined URL and waits for a response.
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
+
+    // Read the raw text first because a backend may return non-JSON or empty responses.
     const responseText = await response.text();
     let responseBody = null;
 
+    // Parse JSON when a response has content. Invalid JSON is an API error.
     if (responseText) {
       try {
         responseBody = JSON.parse(responseText);
@@ -42,6 +54,7 @@ async function requestJson(path, { method = 'GET', body } = {}) {
       }
     }
 
+    // HTTP 4xx/5xx responses include an error message or a generic status message.
     if (!response.ok) {
       const message = typeof responseBody?.message === 'string'
         ? responseBody.message
@@ -51,14 +64,21 @@ async function requestJson(path, { method = 'GET', body } = {}) {
       throw new ApiError(message, response.status);
     }
 
+    // A successful request returns the parsed JSON for the caller to use.
     return responseBody;
   } catch (error) {
+    // Preserve API errors thrown above instead of replacing them with connection text.
     if (error instanceof ApiError) throw error;
+
+    // Controller.abort() produces an AbortError after the timeout expires.
     if (error.name === 'AbortError') {
       throw new ApiError('The server took too long to respond. Please try again.');
     }
+
+    // Network, DNS, or offline failures reach this fallback.
     throw new ApiError('Unable to connect to the server. Check your connection and try again.');
   } finally {
+    // Clear the timer so it cannot abort a request that has already finished.
     clearTimeout(timeout);
   }
 }
@@ -116,14 +136,17 @@ function normalizeEvent(event, index) {
 }
 
 export async function getEvents() {
+  // GET /events loads the event list used by EventsContext and the event screens.
   const response = await requestJson('/events');
   if (!Array.isArray(response)) {
     throw new ApiError('The server returned an invalid events list.');
   }
 
+  // Convert raw backend event objects into objects with display date/time strings.
   return response.map(normalizeEvent);
 }
 
+// POST /registrations creates an event signup. The object becomes a JSON request body.
 export function createRegistration(registration) {
   return requestJson('/registrations', {
     method: 'POST',
@@ -131,6 +154,7 @@ export function createRegistration(registration) {
   });
 }
 
+// POST /users creates a community member account on the backend.
 export function createUser(user) {
   return requestJson('/users', {
     method: 'POST',
