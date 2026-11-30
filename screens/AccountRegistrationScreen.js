@@ -4,6 +4,7 @@ import { Button, Text, TextInput, useTheme } from 'react-native-paper';
 import { AccountContext } from '../AccountContext';
 import { createUser } from '../services/apiClient';
 import ScreenHeader from '../components/ScreenHeader';
+import { playErrorSound } from '../services/audioFeedback';
 import { accountRegistrationStyles as styles } from '../styles/screenStyles';
 
 export default function AccountRegistrationScreen({ navigation }) {
@@ -26,10 +27,12 @@ export default function AccountRegistrationScreen({ navigation }) {
 
     if (!profile.name) {
       setError('Enter your full name.');
+      playErrorSound();
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
       setError('Enter a valid email address.');
+      playErrorSound();
       return;
     }
 
@@ -47,6 +50,7 @@ export default function AccountRegistrationScreen({ navigation }) {
       } catch (storageError) {
         console.error('Account created, but could not be saved on this device.', storageError);
         setError('Account created, but it could not be saved on this device. Try saving again.');
+        playErrorSound();
         return;
       }
 

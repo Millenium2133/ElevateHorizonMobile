@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { playErrorSound } from './services/audioFeedback';
 
 const STORAGE_KEY = '@elevate-horizon/account';
 
@@ -41,6 +42,7 @@ export function AccountProvider({ children }) {
       } catch (loadError) {
         console.error('Unable to load saved account details.', loadError);
         if (isMounted) setError(loadError);
+        playErrorSound();
       } finally {
         if (isMounted) setIsReady(true);
       }

@@ -1,3 +1,5 @@
+import { playErrorSound } from './audioFeedback';
+
 // Base address for the REST API. EXPO_PUBLIC_API_URL allows the app to use a
 // local, staging, or production backend instead of the hosted default.
 const API_BASE_URL = (
@@ -67,6 +69,8 @@ async function requestJson(path, { method = 'GET', body } = {}) {
     // A successful request returns the parsed JSON for the caller to use.
     return responseBody;
   } catch (error) {
+    playErrorSound();
+
     // Preserve API errors thrown above instead of replacing them with connection text.
     if (error instanceof ApiError) throw error;
 

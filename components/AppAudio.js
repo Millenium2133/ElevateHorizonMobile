@@ -2,14 +2,17 @@ import React, { useCallback, useContext, useEffect, useRef } from 'react';
 import { AppState, View } from 'react-native';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { AudioSettingsContext } from '../AudioSettingsContext';
+import { registerErrorSound } from '../services/audioFeedback';
 import { appAudioStyles } from '../styles/screenStyles';
 
 const musicSource = require('../sounds/Music.mp3');
 const tapSource = require('../sounds/Tap.mp3');
+const errorSource = require('../sounds/Error.mp3');
 
 export default function AppAudio({ children }) {
   const musicPlayer = useAudioPlayer(musicSource);
   const tapPlayer = useAudioPlayer(tapSource);
+  const errorPlayer = useAudioPlayer(errorSource);
   const touchStart = useRef(null);
   const audioModeReady = useRef(false);
   const { settings, isReady } = useContext(AudioSettingsContext);
@@ -67,7 +70,24 @@ export default function AppAudio({ children }) {
 
   useEffect(() => {
     tapPlayer.volume = isReady && settings.tapEnabled ? settings.tapVolume : 0;
-  }, [tapPlayer, isReady, settings.tapEnabled, settings.tapVolume]);
+    errorPlayer.volume = isReady && settings.tapEnabled ? settings.tapVolume : 0;
+  }, [tapPlayer, errorPlayer, isReady, settings.tapEnabled, settings.tapVolume]);
+
+  useEffect(() => {
+    // Register one app-wide handler so API and screen errors can share this player.
+    const unregister = registerErrorSound(() => {
+      if (!isReady || !settings.tapEnabled || settings.tapVolume <= 0) return;
+
+      errorPlayer
+        .seekTo(0)
+        .then(() => errorPlayer.play())
+        .catch((error) => {
+          console.error('Unable to play the error sound.', error);
+        });
+    });
+
+    return unregister;
+  }, [errorPlayer, isReady, settings.tapEnabled, settings.tapVolume]);
 
   const playTap = useCallback(() => {
     if (!isReady || !settings.tapEnabled || settings.tapVolume <= 0) return;

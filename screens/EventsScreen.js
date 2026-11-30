@@ -4,6 +4,7 @@ import { ActivityIndicator, Button, Card, Chip, Searchbar, Text, useTheme } from
 import { EventsContext } from '../EventsContext';
 import EventCardImage from '../components/EventCardImage';
 import ScreenHeader from '../components/ScreenHeader';
+import { playErrorSound } from '../services/audioFeedback';
 import { eventsStyles as styles } from '../styles/screenStyles';
 
 function isPastEvent(event, now) {
@@ -144,6 +145,7 @@ export default function EventsScreen({ navigation }) {
                 accessibilityHint={isFull ? 'Shows that this event is full' : 'Opens event details'}
                 onPress={() => {
                   if (isFull) {
+                    playErrorSound();
                     Alert.alert('Event full', `${item.title} is full and no longer accepting registrations.`);
                     return;
                   }

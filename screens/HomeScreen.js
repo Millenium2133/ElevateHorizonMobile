@@ -4,6 +4,7 @@ import { ActivityIndicator, Button, Card, Chip, Text, useTheme } from 'react-nat
 import { EventsContext } from '../EventsContext';
 import EventCardImage from '../components/EventCardImage';
 import ScreenHeader from '../components/ScreenHeader';
+import { playErrorSound } from '../services/audioFeedback';
 import { homeStyles as styles } from '../styles/screenStyles';
 
 function getUpcomingEvents(events) {
@@ -91,6 +92,7 @@ export default function HomeScreen({ navigation }) {
               accessibilityHint={isFull ? 'Shows that this event is full' : 'Opens event details'}
               onPress={() => {
                 if (isFull) {
+                  playErrorSound();
                   Alert.alert('Event full', `${event.title} is full and no longer accepting registrations.`);
                   return;
                 }

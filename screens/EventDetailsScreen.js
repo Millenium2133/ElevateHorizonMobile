@@ -3,6 +3,7 @@ import { Alert, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { EventsContext } from '../EventsContext';
 import ScreenHeader from '../components/ScreenHeader';
+import { playErrorSound } from '../services/audioFeedback';
 import { eventDetailsStyles as styles } from '../styles/screenStyles';
 
 export default function EventDetailsScreen({ route, navigation }) {
@@ -35,6 +36,7 @@ export default function EventDetailsScreen({ route, navigation }) {
           mode="contained"
           onPress={() => {
             if (isFull) {
+              playErrorSound();
               Alert.alert('Event full', `${event.title} is full and no longer accepting registrations.`);
               return;
             }

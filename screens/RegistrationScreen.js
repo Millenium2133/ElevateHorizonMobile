@@ -5,6 +5,7 @@ import { AccountContext } from '../AccountContext';
 import { EventsContext } from '../EventsContext';
 import { createRegistration } from '../services/apiClient';
 import ScreenHeader from '../components/ScreenHeader';
+import { playErrorSound } from '../services/audioFeedback';
 import { registrationStyles as styles } from '../styles/screenStyles';
 
 export default function RegistrationScreen({ route, navigation }) {
@@ -31,15 +32,18 @@ export default function RegistrationScreen({ route, navigation }) {
 
     if (!trimmedName) {
       setError('Enter your full name.');
+      playErrorSound();
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError('Enter a valid email address.');
+      playErrorSound();
       return;
     }
     // Keep unavailable events from being submitted even if this handler runs directly.
     if (event.isCancelled || event.spotsRemaining <= 0) {
       setError('This event is no longer accepting registrations.');
+      playErrorSound();
       return;
     }
 
