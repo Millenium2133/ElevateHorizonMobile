@@ -10,7 +10,7 @@ import { settingsStyles as styles } from '../styles/screenStyles';
 
 export default function SettingsScreen({ navigation }) {
   const { account, isReady: accountIsReady, error: accountError } = useContext(AccountContext);
-  const { themeMode, setThemeMode } = useContext(ThemeContext);
+  const { themeMode, setThemeMode, isReady: themeIsReady } = useContext(ThemeContext);
   const { settings, updateSettings, isReady } = useContext(AudioSettingsContext);
   const { colors } = useTheme();
 
@@ -27,16 +27,19 @@ export default function SettingsScreen({ navigation }) {
             <RadioButton.Group onValueChange={setThemeMode} value={themeMode}>
               <RadioButton.Item
                 accessibilityLabel="System theme"
+                disabled={!themeIsReady}
                 label="System"
                 value="system"
               />
               <RadioButton.Item
                 accessibilityLabel="Light theme"
+                disabled={!themeIsReady}
                 label="Light"
                 value="light"
               />
               <RadioButton.Item
                 accessibilityLabel="Dark theme"
+                disabled={!themeIsReady}
                 label="Dark"
                 value="dark"
               />
