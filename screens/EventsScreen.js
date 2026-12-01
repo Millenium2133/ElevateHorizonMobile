@@ -114,6 +114,19 @@ export default function EventsScreen({ navigation }) {
           >
             {showPastEvents ? 'Show Upcoming Events' : 'Show Past Events'}
           </Button>
+          <Button
+            accessibilityLabel="Clear all event filters and search"
+            disabled={!searchQuery && !selectedCategory && !showPastEvents}
+            icon="filter-remove"
+            mode="outlined"
+            onPress={() => {
+              setSearchQuery('');
+              setSelectedCategory(null);
+              setShowPastEvents(false);
+            }}
+          >
+            Clear Filters
+          </Button>
         </View>
         <FlatList
           contentContainerStyle={styles.list}
