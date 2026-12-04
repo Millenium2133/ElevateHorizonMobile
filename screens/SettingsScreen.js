@@ -4,7 +4,12 @@ import Slider from '@react-native-community/slider';
 import { Button, Card, RadioButton, Switch, Text, useTheme } from 'react-native-paper';
 import { AccountContext } from '../AccountContext';
 import { AudioSettingsContext } from '../AudioSettingsContext';
-import { ThemeContext } from '../ThemeContext';
+import {
+  FONT_SCALE_STEP,
+  MAX_FONT_SCALE,
+  MIN_FONT_SCALE,
+  ThemeContext,
+} from '../ThemeContext';
 import ScreenHeader from '../components/ScreenHeader';
 import useResponsiveLayout from '../hooks/useResponsiveLayout';
 import { settingsStyles as styles } from '../styles/screenStyles';
@@ -16,7 +21,14 @@ export default function SettingsScreen({ navigation }) {
     error: accountError,
     removeAccount,
   } = useContext(AccountContext);
-  const { themeMode, setThemeMode, isReady: themeIsReady } = useContext(ThemeContext);
+  const {
+    themeMode,
+    setThemeMode,
+    isReady: themeIsReady,
+    fontScale,
+    setFontScale,
+    isFontScaleReady,
+  } = useContext(ThemeContext);
   const { settings, updateSettings, isReady } = useContext(AudioSettingsContext);
   const { colors } = useTheme();
   const { isLargeScreen } = useResponsiveLayout();
@@ -77,6 +89,24 @@ export default function SettingsScreen({ navigation }) {
                   value="dark"
                 />
               </RadioButton.Group>
+              <View style={styles.textSizeControl}>
+                <Text variant="titleMedium">Text size: {Math.round(fontScale * 100)}%</Text>
+                <Text variant="bodySmall">Adjusts text throughout the app.</Text>
+                <Slider
+                  accessibilityLabel={`Text size, ${Math.round(fontScale * 100)} percent`}
+                  accessibilityHint="Adjusts the size of text throughout the app"
+                  disabled={!isFontScaleReady}
+                  maximumTrackTintColor={colors.outlineVariant}
+                  maximumValue={MAX_FONT_SCALE}
+                  minimumTrackTintColor={colors.primary}
+                  minimumValue={MIN_FONT_SCALE}
+                  onValueChange={setFontScale}
+                  step={FONT_SCALE_STEP}
+                  style={styles.slider}
+                  thumbTintColor={colors.primary}
+                  value={fontScale}
+                />
+              </View>
             </Card.Content>
           </Card>
 

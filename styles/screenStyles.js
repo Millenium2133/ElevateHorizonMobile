@@ -146,6 +146,9 @@ export const settingsStyles = StyleSheet.create({
   settingsColumn: {
     flex: 1,
   },
+  textSizeControl: {
+    marginTop: 16,
+  },
   audioControl: {
     marginTop: 16,
   },

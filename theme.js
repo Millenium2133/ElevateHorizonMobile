@@ -107,3 +107,27 @@ export const darkTheme = {
     surfaceTint: '#55b9fa',
   },
 };
+
+export function scaleThemeFonts(theme, scale) {
+  const fonts = Object.fromEntries(
+    Object.entries(theme.fonts).map(([variant, styles]) => [
+      variant,
+      {
+        ...styles,
+        ...(typeof styles.fontSize === 'number'
+          ? { fontSize: styles.fontSize * scale }
+          : variant === 'default'
+            ? { fontSize: 14 * scale }
+            : {}),
+        ...(typeof styles.lineHeight === 'number'
+          ? { lineHeight: styles.lineHeight * scale }
+          : {}),
+        ...(typeof styles.letterSpacing === 'number'
+          ? { letterSpacing: styles.letterSpacing * scale }
+          : {}),
+      },
+    ])
+  );
+
+  return { ...theme, fonts };
+}

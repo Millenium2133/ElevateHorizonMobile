@@ -1,10 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { PaperProvider } from 'react-native-paper';
-import { lightTheme, darkTheme } from './theme';
+import { lightTheme, darkTheme, scaleThemeFonts } from './theme';
 import { ThemeContext, ThemeProvider } from './ThemeContext';
 import { AccountProvider } from './AccountContext';
 import { AudioSettingsProvider } from './AudioSettingsContext';
@@ -21,12 +21,15 @@ const Stack = createNativeStackNavigator();
 
 function AppNavigation() {
   const colorScheme = useColorScheme();
-  const { themeMode } = useContext(ThemeContext);
+  const { themeMode, fontScale } = useContext(ThemeContext);
   // Follow the device appearance only when the user has not chosen a theme.
   const isDark = themeMode === 'system'
     ? colorScheme === 'dark'
     : themeMode === 'dark';
-  const activeTheme = isDark ? darkTheme : lightTheme;
+  const activeTheme = useMemo(
+    () => scaleThemeFonts(isDark ? darkTheme : lightTheme, fontScale),
+    [fontScale, isDark]
+  );
 
   return (
     <PaperProvider theme={activeTheme}>
