@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Card, Chip, Text, useTheme } from 'react-native-paper';
 import { EventsContext } from '../EventsContext';
 import EventCardImage from '../components/EventCardImage';
@@ -37,6 +37,13 @@ export default function HomeScreen({ navigation }) {
       >
         <Card style={[styles.introCard, isLargeScreen && styles.introCardWide]}>
           <Card.Content>
+            <Image
+              source={require('../assets/Logo.jpg')}
+              style={styles.logo}
+              resizeMode="contain"
+              accessible
+              accessibilityLabel="Elevate Horizon Connect logo"
+            />
             <Text variant="headlineSmall" style={styles.introTitle}>
               Find your next community event
             </Text>

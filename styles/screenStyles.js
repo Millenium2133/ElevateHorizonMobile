@@ -32,6 +32,12 @@ export const homeStyles = StyleSheet.create({
   introCardWide: {
     minHeight: 144,
   },
+  logo: {
+    alignSelf: 'center',
+    width: 168,
+    height: 66,
+    marginBottom: 12,
+  },
   introTitle: {
     marginBottom: 12,
   },
