@@ -15,6 +15,7 @@ Built for TAFE NSW Assessment Event 2 (ICTPRG436, ICTPRG437, ICTICT449).
 - Search and filter by keyword or date
 - Event details and a registration form with confirmation
 - Community member account registration with profile details saved on the device and prefilled into event signups
+- Remove saved account details from the device without deleting the backend account
 - Account page for saved profile details; registration viewing/cancellation awaits account-specific backend endpoints
 - Settings: light/dark theme and independent background-music and tap-sound volume/on-off controls (saved between launches)
 - Loading and error states, with a Retry button

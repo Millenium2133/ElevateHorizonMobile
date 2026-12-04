@@ -3,7 +3,7 @@ import { Alert, ScrollView } from 'react-native';
 import { Button, Text, TextInput, useTheme } from 'react-native-paper';
 import { AccountContext } from '../AccountContext';
 import { EventsContext } from '../EventsContext';
-import { createRegistration } from '../services/apiClient';
+import { createRegistration, createUser } from '../services/apiClient';
 import ScreenHeader from '../components/ScreenHeader';
 import { playErrorSound } from '../services/audioFeedback';
 import { registrationStyles as styles } from '../styles/screenStyles';
@@ -15,6 +15,7 @@ export default function RegistrationScreen({ route, navigation }) {
   const event = events.find((item) => String(item.id) === String(routeEvent.id)) ?? routeEvent;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [createdGuestUser, setCreatedGuestUser] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const { colors } = useTheme();
@@ -50,6 +51,16 @@ export default function RegistrationScreen({ route, navigation }) {
     setError(null);
     setIsSubmitting(true);
     try {
+      if (!account && !createdGuestUser) {
+        const profile = {
+          name: trimmedName,
+          email: trimmedEmail,
+          phone: '',
+        };
+        await createUser(profile);
+        setCreatedGuestUser(profile);
+      }
+
       // Call the API helper. It sends POST /registrations to the configured backend
       // with eventId, name, and email in the JSON request body.
       await createRegistration({
@@ -96,7 +107,7 @@ export default function RegistrationScreen({ route, navigation }) {
         <TextInput
           accessibilityLabel="Full name"
           accessibilityHint="Enter the name for this event registration"
-          disabled={!accountIsReady}
+          disabled={!accountIsReady || Boolean(createdGuestUser)}
           label="Full Name"
           value={name}
           onChangeText={setName}
@@ -106,7 +117,7 @@ export default function RegistrationScreen({ route, navigation }) {
           accessibilityLabel="Email address"
           accessibilityHint="Enter your email address"
           label="Email"
-          disabled={!accountIsReady}
+          disabled={!accountIsReady || Boolean(createdGuestUser)}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -115,15 +126,22 @@ export default function RegistrationScreen({ route, navigation }) {
           style={styles.input}
         />
         <Button
-          accessibilityLabel="Submit registration"
-          accessibilityHint="Submits your event registration"
+          accessibilityLabel={createdGuestUser ? 'Retry event registration' : 'Submit registration'}
+          accessibilityHint={createdGuestUser
+            ? 'Retries the event registration using the profile that was already created'
+            : 'Submits your event registration'}
           mode="contained"
           loading={isSubmitting}
           disabled={!accountIsReady || isSubmitting || event.isCancelled || event.spotsRemaining <= 0}
           onPress={register}
         >
-          Submit Registration
+          {createdGuestUser ? 'Retry Registration' : 'Submit Registration'}
         </Button>
+        {createdGuestUser && (
+          <Text variant="bodySmall">
+            Your profile was created. Retry registration to finish signing up.
+          </Text>
+        )}
       </ScrollView>
     </>
   );

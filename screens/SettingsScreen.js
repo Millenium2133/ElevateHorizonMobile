@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { Button, Card, RadioButton, Switch, Text, useTheme } from 'react-native-paper';
 import { AccountContext } from '../AccountContext';
@@ -10,11 +10,41 @@ import useResponsiveLayout from '../hooks/useResponsiveLayout';
 import { settingsStyles as styles } from '../styles/screenStyles';
 
 export default function SettingsScreen({ navigation }) {
-  const { account, isReady: accountIsReady, error: accountError } = useContext(AccountContext);
+  const {
+    account,
+    isReady: accountIsReady,
+    error: accountError,
+    removeAccount,
+  } = useContext(AccountContext);
   const { themeMode, setThemeMode, isReady: themeIsReady } = useContext(ThemeContext);
   const { settings, updateSettings, isReady } = useContext(AudioSettingsContext);
   const { colors } = useTheme();
   const { isLargeScreen } = useResponsiveLayout();
+
+  const confirmRemoveAccount = () => {
+    Alert.alert(
+      'Remove account from this device?',
+      'This only removes the saved account details from this device. It does not delete your backend account; inactive backend accounts are removed automatically.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove Account',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await removeAccount();
+            } catch (error) {
+              console.error('Unable to remove saved account details.', error);
+              Alert.alert(
+                'Could not remove account',
+                'Saved account details could not be removed from this device. Please try again.'
+              );
+            }
+          },
+        },
+      ]
+    );
+  };
 
   return (
     <>
@@ -154,6 +184,18 @@ export default function SettingsScreen({ navigation }) {
             >
               {account ? account.name : 'Create Account'}
             </Button>
+            {account && (
+              <Button
+                accessibilityLabel="Remove account from this device"
+                accessibilityHint="Removes saved account details from this device without deleting the backend account"
+                disabled={!accountIsReady}
+                mode="outlined"
+                onPress={confirmRemoveAccount}
+                textColor={colors.error}
+              >
+                Remove Account from Device
+              </Button>
+            )}
           </Card.Content>
         </Card>
       </ScrollView>

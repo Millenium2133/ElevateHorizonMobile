@@ -76,8 +76,14 @@ export function AccountProvider({ children }) {
     setError(null);
   }, []);
 
+  const removeAccount = useCallback(async () => {
+    await AsyncStorage.removeItem(STORAGE_KEY);
+    setAccount(null);
+    setError(null);
+  }, []);
+
   return (
-    <AccountContext.Provider value={{ account, isReady, error, saveAccount }}>
+    <AccountContext.Provider value={{ account, isReady, error, saveAccount, removeAccount }}>
       {children}
     </AccountContext.Provider>
   );
