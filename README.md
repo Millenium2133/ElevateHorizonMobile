@@ -1,52 +1,89 @@
 # Elevate Horizon Mobile
 
-An MVP mobile app that lets residents browse, search and register for Elevate Horizon Connect's community events (yoga, walking clubs, trivia nights, movie screenings and more). It replaces the council's spreadsheet-and-email process.
+**Author:** Hamish Gordon (Student ID: 881752758)  
+**Course:** ICT40120 – Certificate IV in Information Technology  
+**Repository:** [ElevateHorizonMobile](https://github.com/Millenium2133/ElevateHorizonMobile.git)  
+**Status:** Complete (MVP Handover Ready)
 
-Built for TAFE NSW Assessment Event 2 (ICTPRG436, ICTPRG437, ICTICT449).
+---
 
-**Author:** Hamish Gordon
-**Status:** In development, MVP build in progress
+## Overview
 
-## Features
+**Elevate Horizon Mobile** is a Minimum Viable Product (MVP) mobile application built for **Elevate Horizon Connect**, a local council community group that runs programs such as yoga, walking clubs, trivia nights, movie screenings, and live music events.
 
-- View today's events and all events
-- Refresh event availability every minute and mark full events as unavailable
-- Search events by name or category, use category chips, and switch between upcoming and past events
-- Search and filter by keyword or date
-- Event details and a registration form with confirmation
-- Community member account registration with profile details saved on the device and prefilled into event signups
-- Remove saved account details from the device without deleting the backend account
-- Account page for saved profile details; registration viewing/cancellation awaits account-specific backend endpoints
-- Settings: light/dark theme and independent background-music and tap-sound volume/on-off controls (saved between launches)
-- Loading and error states, with a Retry button
-- Responsive layouts for phones and tablets in portrait and landscape
+Previously, event details and registrations were handled manually through spreadsheets and email, causing delays, duplicated data, and heavy administrative overhead for council staff. This application provides residents with a clean, accessible way to discover upcoming events, filter by category or keyword, and register directly from their mobile or tablet devices.
 
-## Tech stack
+---
 
-- React Native (Expo), JavaScript
-- React Native Paper (UI) and React Navigation (tabs and stack)
-- AsyncStorage (saved settings and account profile)
-- REST API via `fetch` (`GET /events`, `POST /registrations`, `POST /users`), configurable with `EXPO_PUBLIC_API_URL`
-- Git and GitHub
+## Key Features
 
-## Getting started
+- **Event Discovery (Home & Events):** View today's featured events on the Home screen or browse the full schedule on the Events screen.
+- **Search & Filtering:** Filter events by keyword, date, or category, complete with a **Clear Filters** button to quickly reset search criteria.
+- **Event Details & Registration:** View full descriptions, times, and locations for any event, and submit registrations via a validated form with clear success and error feedback.
+- **Remote Data Integration:** Fetches live event data and submits registrations asynchronously (`fetch` + `async/await`), supported by dedicated loading spinners and user-friendly error screens with a **Retry** option.
+- **Accessibility & Personalisation (Settings):**
+  - **Adjustable Text Size:** Scales typography across the app for improved readability.
+  - **Light & Dark Themes:** Full theme switching with WCAG AA contrast compliance.
+  - **Sound Toggle:** Enable or disable UI audio feedback.
+  - **Persistent Preferences:** All user settings are saved locally via `AsyncStorage` and automatically restored when the app restarts.
+- **Responsive Layout:** Adapts seamlessly between mobile (portrait) and tablet (landscape) orientations.
 
-You need Node.js and either the Expo Go app on your phone or an Android/iOS emulator.
+---
 
-```bash
-git clone https://github.com/Millenium2133/ElevateHorizonConnect_MVP_Mobile_Hamish.git
-cd ElevateHorizonConnect_MVP_Mobile_Hamish
-npm install
-npx expo start
-```
+## Tech Stack
 
-Scan the QR code with Expo Go, or press `a` (Android) or `i` (iOS) to open an emulator.
-The API defaults to `https://grmobile.onrender.com`; set `EXPO_PUBLIC_API_URL` to use another backend.
+- **Framework:** React Native (Expo)
+- **UI Component Library:** React Native Paper (Material Design + Material Community Icons)
+- **Navigation:** React Navigation (Bottom Tabs + Native Stack)
+- **Data & Storage:** Fetch API (`async/await`) for remote JSON endpoints, `@react-native-async-storage/async-storage` for local settings persistence
+- **Version Control:** Git & GitHub
 
-## Navigation
+---
 
-A bottom tab bar holds **Home**, **Events** and **Settings**. Tapping an event opens **Event Details**, which has a Register button that opens the **Registration** form. The account name in Settings opens **Account**; saved account details prefill event registrations.
+## Getting Started (Running & Testing Locally)
 
-## Accessibility
+### Prerequisites
 
-Tap targets are at least 48x48 dp, text meets WCAG AA contrast in both themes, text size follows the user's setting, and interactive elements have screen reader labels.
+- [Node.js](https://nodejs.org/) (LTS recommended)
+- [Expo Go](https://expo.dev/go) installed on an iOS or Android device, or an Android/iOS emulator set up locally
+
+### Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Millenium2133/ElevateHorizonMobile.git
+   cd ElevateHorizonMobile
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Start the Expo development server:**
+   ```bash
+   npx expo start
+   ```
+
+4. **Launch the app:**
+   - **Physical Device:** Scan the QR code displayed in the terminal using the Expo Go app (Android) or Camera app (iOS).
+   - **Emulator:** Press `a` in the terminal to open on an Android Emulator, or `i` for an iOS Simulator.
+
+---
+
+## Testing & Verification Notes
+
+The application has undergone peer review and functional testing across the following core areas:
+
+- **Navigation:** Verified smooth transitions across bottom tabs (`Home`, `Events`, `Settings`) and stack screens (`Event Details`, `Registration`), including back-navigation behaviour.
+- **Remote Data & Error Handling:** Confirmed live data fetching, registration submission handling, loading indicators, and error recovery via the Retry action.
+- **Settings Persistence:** Verified that theme selection, font scaling, and sound preferences persist across full app restarts.
+- **Peer Review Improvements:** Implemented a one-tap **Clear Filters** button, ensured theme persistence on startup via `AsyncStorage`, and refined bottom padding for improved visual spacing when scrolling event lists.
+
+---
+
+## Future Roadmap (Post-MVP)
+
+- **Admin & Volunteer Portal:** Authenticated views for council staff to create, edit, and manage events directly in-app.
+- **Push Notifications:** Automated reminders for registered events and schedule updates.
+- **Calendar Integration:** Option to export registered events directly to the user's device calendar.
