@@ -18,8 +18,12 @@ export default function AppAudio({ children }) {
   const { settings, isReady } = useContext(AudioSettingsContext);
   // The app-state listener reads this ref without needing to be recreated for each setting change.
   const shouldPlayMusic = useRef(false);
-  shouldPlayMusic.current = isReady && settings.musicEnabled && settings.musicVolume > 0;
 
+  useEffect(() => {
+    shouldPlayMusic.current = isReady && settings.musicEnabled && settings.musicVolume > 0;
+  }, [isReady, settings.musicEnabled, settings.musicVolume]);
+
+  /* eslint-disable react-hooks/immutability -- Expo Audio players expose imperative controls. */
   useEffect(() => {
     let isMounted = true;
     musicPlayer.loop = true;
@@ -72,6 +76,7 @@ export default function AppAudio({ children }) {
     tapPlayer.volume = isReady && settings.tapEnabled ? settings.tapVolume : 0;
     errorPlayer.volume = isReady && settings.tapEnabled ? settings.tapVolume : 0;
   }, [tapPlayer, errorPlayer, isReady, settings.tapEnabled, settings.tapVolume]);
+  /* eslint-enable react-hooks/immutability */
 
   useEffect(() => {
     // Register one app-wide handler so API and screen errors can share this player.
