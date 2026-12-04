@@ -6,6 +6,7 @@ import { EventsContext } from '../EventsContext';
 import { createRegistration, createUser } from '../services/apiClient';
 import ScreenHeader from '../components/ScreenHeader';
 import { playErrorSound } from '../services/audioFeedback';
+import { isPastEvent } from '../utils/eventStatus';
 import { registrationStyles as styles } from '../styles/screenStyles';
 
 export default function RegistrationScreen({ route, navigation }) {
@@ -19,6 +20,7 @@ export default function RegistrationScreen({ route, navigation }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const { colors } = useTheme();
+  const isPast = isPastEvent(event);
 
   useEffect(() => {
     if (!accountIsReady || !account) return;
@@ -42,6 +44,11 @@ export default function RegistrationScreen({ route, navigation }) {
       return;
     }
     // Keep unavailable events from being submitted even if this handler runs directly.
+    if (isPast) {
+      setError('This event has already happened and is no longer accepting registrations.');
+      playErrorSound();
+      return;
+    }
     if (event.isCancelled || event.spotsRemaining <= 0) {
       setError('This event is no longer accepting registrations.');
       playErrorSound();
@@ -94,6 +101,11 @@ export default function RegistrationScreen({ route, navigation }) {
             This event is full and no longer accepting registrations.
           </Text>
         )}
+        {isPast && (
+          <Text accessibilityRole="alert" style={{ color: colors.error }}>
+            This event has already happened and is no longer accepting registrations.
+          </Text>
+        )}
         {!accountIsReady ? (
           <Text variant="bodySmall">Loading saved account details...</Text>
         ) : account ? (
@@ -132,7 +144,7 @@ export default function RegistrationScreen({ route, navigation }) {
             : 'Submits your event registration'}
           mode="contained"
           loading={isSubmitting}
-          disabled={!accountIsReady || isSubmitting || event.isCancelled || event.spotsRemaining <= 0}
+          disabled={!accountIsReady || isSubmitting || isPast || event.isCancelled || event.spotsRemaining <= 0}
           onPress={register}
         >
           {createdGuestUser ? 'Retry Registration' : 'Submit Registration'}

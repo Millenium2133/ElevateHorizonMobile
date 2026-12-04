@@ -4,6 +4,7 @@ import { Button, Text, useTheme } from 'react-native-paper';
 import { EventsContext } from '../EventsContext';
 import ScreenHeader from '../components/ScreenHeader';
 import { playErrorSound } from '../services/audioFeedback';
+import { isPastEvent } from '../utils/eventStatus';
 import { eventDetailsStyles as styles } from '../styles/screenStyles';
 
 export default function EventDetailsScreen({ route, navigation }) {
@@ -11,6 +12,8 @@ export default function EventDetailsScreen({ route, navigation }) {
   const { events } = useContext(EventsContext);
   const event = events.find((item) => String(item.id) === String(routeEvent.id)) ?? routeEvent;
   const isFull = event.spotsRemaining <= 0;
+  const isPast = isPastEvent(event);
+  const cannotRegister = isFull || isPast;
   const { colors } = useTheme();
 
   return (
@@ -32,12 +35,36 @@ export default function EventDetailsScreen({ route, navigation }) {
             This event is full and no longer accepting registrations.
           </Text>
         )}
+        {isPast && (
+          <Text accessibilityRole="alert" style={{ color: colors.error }}>
+            This event has already happened and is no longer accepting registrations.
+          </Text>
+        )}
         <Text style={styles.description}>{event.description}</Text>
         <Button
-          accessibilityLabel={isFull ? `${event.title} is full` : `Register for ${event.title}`}
-          accessibilityHint={isFull ? 'Shows that this event is full' : 'Opens the event registration form'}
+          accessibilityLabel={
+            isPast
+              ? `${event.title} has already happened`
+              : isFull
+                ? `${event.title} is full`
+                : `Register for ${event.title}`
+          }
+          accessibilityHint={
+            cannotRegister
+              ? 'Shows that registration is unavailable'
+              : 'Opens the event registration form'
+          }
+          disabled={cannotRegister}
           mode="contained"
           onPress={() => {
+            if (isPast) {
+              playErrorSound();
+              Alert.alert(
+                'Event has passed',
+                `${event.title} has already happened and is no longer accepting registrations.`
+              );
+              return;
+            }
             if (isFull) {
               playErrorSound();
               Alert.alert('Event full', `${event.title} is full and no longer accepting registrations.`);
@@ -46,7 +73,7 @@ export default function EventDetailsScreen({ route, navigation }) {
             navigation.navigate('Registration', { event });
           }}
         >
-          {isFull ? 'Event Full' : 'Register'}
+          {isPast ? 'Event Has Passed' : isFull ? 'Event Full' : 'Register'}
         </Button>
       </ScrollView>
     </>

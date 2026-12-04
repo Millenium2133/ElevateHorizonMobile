@@ -6,13 +6,8 @@ import EventCardImage from '../components/EventCardImage';
 import ScreenHeader from '../components/ScreenHeader';
 import useResponsiveLayout from '../hooks/useResponsiveLayout';
 import { playErrorSound } from '../services/audioFeedback';
+import { isPastEvent } from '../utils/eventStatus';
 import { eventsStyles as styles } from '../styles/screenStyles';
-
-function isPastEvent(event, now) {
-  const [year, month, day] = event.date.split('-').map(Number);
-  const [hours, minutes] = (event.endTime || event.startTime).split(':').map(Number);
-  return new Date(year, month - 1, day, hours, minutes) < now;
-}
 
 export default function EventsScreen({ navigation }) {
   const { colors } = useTheme();
