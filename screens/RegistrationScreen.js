@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, ScrollView } from 'react-native';
 import { Button, Text, TextInput, useTheme } from 'react-native-paper';
 import { AccountContext } from '../AccountContext';
 import { EventsContext } from '../EventsContext';
@@ -72,7 +72,11 @@ export default function RegistrationScreen({ route, navigation }) {
   return (
     <>
       <ScreenHeader title="Registration" navigation={navigation} showBack />
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text variant="titleMedium">Register for {event.title}</Text>
         {event.spotsRemaining <= 0 && (
           <Text accessibilityRole="alert" style={{ color: colors.error }}>
@@ -120,7 +124,7 @@ export default function RegistrationScreen({ route, navigation }) {
         >
           Submit Registration
         </Button>
-      </View>
+      </ScrollView>
     </>
   );
 }

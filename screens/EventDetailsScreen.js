@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, ScrollView } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { EventsContext } from '../EventsContext';
 import ScreenHeader from '../components/ScreenHeader';
@@ -16,7 +16,10 @@ export default function EventDetailsScreen({ route, navigation }) {
   return (
     <>
       <ScreenHeader title="Event Details" navigation={navigation} showBack />
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScrollView
+        style={[styles.screen, { backgroundColor: colors.background }]}
+        contentContainerStyle={styles.container}
+      >
         <Text variant="headlineMedium">{event.title}</Text>
         {/* Use formatted API labels when present, with raw fixture values as fallback. */}
         <Text>Date: {event.displayDate ?? event.date}</Text>
@@ -45,7 +48,7 @@ export default function EventDetailsScreen({ route, navigation }) {
         >
           {isFull ? 'Event Full' : 'Register'}
         </Button>
-      </View>
+      </ScrollView>
     </>
   );
 }

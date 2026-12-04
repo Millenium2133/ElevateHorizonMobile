@@ -4,6 +4,7 @@ import { ActivityIndicator, Button, Card, Chip, Searchbar, Text, useTheme } from
 import { EventsContext } from '../EventsContext';
 import EventCardImage from '../components/EventCardImage';
 import ScreenHeader from '../components/ScreenHeader';
+import useResponsiveLayout from '../hooks/useResponsiveLayout';
 import { playErrorSound } from '../services/audioFeedback';
 import { eventsStyles as styles } from '../styles/screenStyles';
 
@@ -16,6 +17,8 @@ function isPastEvent(event, now) {
 export default function EventsScreen({ navigation }) {
   const { colors } = useTheme();
   const { events, isLoading, error, refreshEvents } = useContext(EventsContext);
+  const { isLargeScreen } = useResponsiveLayout();
+  const columns = isLargeScreen ? 2 : 1;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [showPastEvents, setShowPastEvents] = useState(false);
@@ -129,6 +132,9 @@ export default function EventsScreen({ navigation }) {
           </Button>
         </View>
         <FlatList
+          key={columns}
+          numColumns={columns}
+          columnWrapperStyle={isLargeScreen ? styles.gridColumn : undefined}
           contentContainerStyle={styles.list}
           data={filteredEvents}
           keyExtractor={(item) => String(item.id)}
@@ -153,6 +159,7 @@ export default function EventsScreen({ navigation }) {
 
             return (
               <Pressable
+                style={isLargeScreen ? styles.gridItem : undefined}
                 accessibilityRole="button"
                 accessibilityLabel={`${item.title}${isFull ? ', full' : ''}, ${item.displayDate} at ${item.location}`}
                 accessibilityHint={isFull ? 'Shows that this event is full' : 'Opens event details'}

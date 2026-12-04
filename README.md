@@ -18,7 +18,7 @@ Built for TAFE NSW Assessment Event 2 (ICTPRG436, ICTPRG437, ICTICT449).
 - Account page for saved profile details; registration viewing/cancellation awaits account-specific backend endpoints
 - Settings: light/dark theme and independent background-music and tap-sound volume/on-off controls (saved between launches)
 - Loading and error states, with a Retry button
-- Portrait (mobile) and landscape (tablet) layouts
+- Responsive layouts for phones and tablets in portrait and landscape
 
 ## Tech stack
 

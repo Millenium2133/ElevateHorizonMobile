@@ -4,6 +4,7 @@ import { ActivityIndicator, Button, Card, Chip, Text, useTheme } from 'react-nat
 import { EventsContext } from '../EventsContext';
 import EventCardImage from '../components/EventCardImage';
 import ScreenHeader from '../components/ScreenHeader';
+import useResponsiveLayout from '../hooks/useResponsiveLayout';
 import { playErrorSound } from '../services/audioFeedback';
 import { homeStyles as styles } from '../styles/screenStyles';
 
@@ -24,6 +25,7 @@ function getUpcomingEvents(events) {
 export default function HomeScreen({ navigation }) {
   const { colors } = useTheme();
   const { events, isLoading, error, refreshEvents } = useContext(EventsContext);
+  const { isLargeScreen } = useResponsiveLayout();
   const upcomingEvents = getUpcomingEvents(events);
 
   return (
@@ -33,7 +35,7 @@ export default function HomeScreen({ navigation }) {
         style={[styles.container, { backgroundColor: colors.background }]}
         contentContainerStyle={styles.content}
       >
-        <Card style={styles.introCard}>
+        <Card style={[styles.introCard, isLargeScreen && styles.introCardWide]}>
           <Card.Content>
             <Text variant="headlineSmall" style={styles.introTitle}>
               Find your next community event
@@ -81,47 +83,56 @@ export default function HomeScreen({ navigation }) {
           <Text variant="bodyLarge">There are no upcoming events.</Text>
         )}
 
-        {upcomingEvents.map((event) => {
-          const isFull = event.spotsRemaining <= 0;
+        <View style={[styles.eventsGrid, isLargeScreen && styles.eventsGridWide]}>
+          {upcomingEvents.map((event) => {
+            const isFull = event.spotsRemaining <= 0;
 
-          return (
-            <Pressable
-              key={event.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${event.title}${isFull ? ', full' : ''}, ${event.displayDate} at ${event.location}`}
-              accessibilityHint={isFull ? 'Shows that this event is full' : 'Opens event details'}
-              onPress={() => {
-                if (isFull) {
-                  playErrorSound();
-                  Alert.alert('Event full', `${event.title} is full and no longer accepting registrations.`);
-                  return;
-                }
-                navigation.navigate('EventDetails', { event });
-              }}
-            >
-              <Card style={[styles.eventCard, isFull && styles.fullEventCard]}>
-                <EventCardImage event={event} />
-                <Card.Content style={styles.eventContent}>
-                  <View style={styles.eventHeading}>
-                    <Text variant="titleMedium" style={styles.eventTitle}>
-                      {event.title}
-                    </Text>
-                    <Chip compact style={styles.eventCategory}>
-                      {event.category}
-                    </Chip>
-                  </View>
-                  <Text variant="bodyMedium">
-                    {event.displayDate} · {event.displayTime}
-                  </Text>
-                  <Text variant="bodyMedium">{event.location}</Text>
-                  <Text variant="bodySmall">
-                    {event.spotsRemaining} spots remaining
-                  </Text>
-                </Card.Content>
-              </Card>
-            </Pressable>
-          );
-        })}
+            return (
+              <View
+                key={event.id}
+                style={[
+                  styles.eventGridItem,
+                  isLargeScreen && styles.eventGridItemWide,
+                ]}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${event.title}${isFull ? ', full' : ''}, ${event.displayDate} at ${event.location}`}
+                  accessibilityHint={isFull ? 'Shows that this event is full' : 'Opens event details'}
+                  onPress={() => {
+                    if (isFull) {
+                      playErrorSound();
+                      Alert.alert('Event full', `${event.title} is full and no longer accepting registrations.`);
+                      return;
+                    }
+                    navigation.navigate('EventDetails', { event });
+                  }}
+                >
+                  <Card style={[styles.eventCard, isFull && styles.fullEventCard]}>
+                    <EventCardImage event={event} />
+                    <Card.Content style={styles.eventContent}>
+                      <View style={styles.eventHeading}>
+                        <Text variant="titleMedium" style={styles.eventTitle}>
+                          {event.title}
+                        </Text>
+                        <Chip compact style={styles.eventCategory}>
+                          {event.category}
+                        </Chip>
+                      </View>
+                      <Text variant="bodyMedium">
+                        {event.displayDate} · {event.displayTime}
+                      </Text>
+                      <Text variant="bodyMedium">{event.location}</Text>
+                      <Text variant="bodySmall">
+                        {event.spotsRemaining} spots remaining
+                      </Text>
+                    </Card.Content>
+                  </Card>
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
       </ScrollView>
     </>
   );

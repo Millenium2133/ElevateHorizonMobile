@@ -6,12 +6,31 @@ export const homeStyles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 1200,
     padding: 16,
     gap: 16,
+  },
+  eventsGrid: {
+    gap: 12,
+  },
+  eventsGridWide: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  eventGridItem: {
+    width: '100%',
+  },
+  eventGridItemWide: {
+    width: '48%',
   },
   introCard: {
     minHeight: 190,
     justifyContent: 'center',
+  },
+  introCardWide: {
+    minHeight: 144,
   },
   introTitle: {
     marginBottom: 12,
@@ -54,6 +73,9 @@ export const eventsStyles = StyleSheet.create({
     flex: 1,
   },
   filters: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 1120,
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 8,
@@ -65,7 +87,16 @@ export const eventsStyles = StyleSheet.create({
     paddingVertical: 4,
   },
   list: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 1120,
     padding: 16,
+  },
+  gridItem: {
+    flex: 1,
+  },
+  gridColumn: {
+    gap: 12,
   },
   card: {
     marginBottom: 12,
@@ -96,6 +127,18 @@ export const settingsStyles = StyleSheet.create({
   container: {
     padding: 16,
     gap: 16,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 1120,
+  },
+  settingsRow: {
+    gap: 16,
+  },
+  settingsRowWide: {
+    flexDirection: 'row',
+  },
+  settingsColumn: {
+    flex: 1,
   },
   audioControl: {
     marginTop: 16,
@@ -122,8 +165,14 @@ export const settingsStyles = StyleSheet.create({
 });
 
 export const eventDetailsStyles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
+  },
+  container: {
+    flexGrow: 1,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 760,
     padding: 20,
     gap: 10,
   },
@@ -134,8 +183,12 @@ export const eventDetailsStyles = StyleSheet.create({
 
 export const registrationStyles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 760,
     padding: 20,
+    gap: 8,
   },
   input: {
     marginBottom: 15,
@@ -147,6 +200,9 @@ export const accountRegistrationStyles = StyleSheet.create({
     flex: 1,
   },
   container: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 680,
     padding: 20,
     gap: 12,
   },
@@ -160,6 +216,9 @@ export const accountStyles = StyleSheet.create({
     flex: 1,
   },
   container: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 760,
     padding: 16,
     gap: 16,
   },
