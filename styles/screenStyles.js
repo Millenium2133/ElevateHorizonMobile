@@ -56,6 +56,7 @@ export const eventsStyles = StyleSheet.create({
   filters: {
     paddingHorizontal: 16,
     paddingTop: 16,
+    paddingBottom: 8,
     gap: 8,
   },
   categoryFilters: {
